@@ -2,7 +2,7 @@
 ### Google Cloud Agentic AI Hackathon | Track: Fortified Enterprise Fleet
 
 > **Deployed Cloud Run Service:** [https://agent-trust-ledger-119843999905.us-central1.run.app](https://agent-trust-ledger-119843999905.us-central1.run.app)  
-> **Google Cloud Project ID:** `resume-projects-518411` (Region: `us-central1`)  
+> **Google Cloud Project ID:** `<GCP_PROJECT_ID>` (Region: `us-central1`)  
 > **Gemini Engine:** Vertex AI via Google ADK (`gemini-3.5-flash`)  
 > **Official A2A Agent Cards:** [Escrow Mediator](https://agent-trust-ledger-119843999905.us-central1.run.app/.well-known/agent-card.json) | [Buyer Agent](https://agent-trust-ledger-119843999905.us-central1.run.app/agents/buyer/.well-known/agent-card.json) | [Vendor Agent](https://agent-trust-ledger-119843999905.us-central1.run.app/agents/vendor/.well-known/agent-card.json)
 
@@ -36,35 +36,13 @@ The deployed Cloud Run service hosts three public Agent-to-Agent (A2A) discovery
 
 ---
 
-## 3. Local Quickstart (Zero Cloud Credentials Needed)
-
-All unit tests and local simulations run fully offline using in-memory fallbacks:
-
-```powershell
-# 1. Clone & enter repository
-cd devpost
-
-# 2. Install dependencies
-pip install -r requirements.txt
-
-# 3. Run all unit tests (43 unit tests covering cards, guardrails, governance)
-python -m unittest discover tests
-
-# 4. Start local development server
-python dashboard/app.py
-```
-
-Open `http://localhost:8080` in your browser.
-
----
-
-## 4. Google Cloud Deployment (Windows PowerShell)
+## 3. Google Cloud Deployment
 
 ### Step 1 — Authenticate, Set Project & Install Alpha Component
 
 ```powershell
 gcloud auth login
-gcloud config set project resume-projects-518411
+gcloud config set project <GCP_PROJECT_ID>
 
 # Install Agent Registry alpha CLI component (Run PowerShell as Admin if needed)
 gcloud components update
@@ -103,7 +81,7 @@ This generates `deployment/escrow-agent-card.json`, `deployment/buyer-agent-card
 ### Step 5 — Register Agents in Google Cloud Agent Registry
 
 ```powershell
-$env:GOOGLE_CLOUD_PROJECT = "resume-projects-518411"
+$env:GOOGLE_CLOUD_PROJECT = "<GCP_PROJECT_ID>"
 $env:AGENT_REGISTRY_LOCATION = "us-central1"
 .\scripts\register_agents.ps1
 ```
@@ -111,7 +89,7 @@ $env:AGENT_REGISTRY_LOCATION = "us-central1"
 This runs the official Service creation commands:
 ```powershell
 gcloud alpha agent-registry services create escrow-mediator `
-  --project=resume-projects-518411 `
+  --project=<GCP_PROJECT_ID> `
   --location=us-central1 `
   --display-name="Agent Trust Ledger — Escrow Mediator" `
   --agent-spec-type=a2a-agent-card `
@@ -148,7 +126,7 @@ gcloud alpha agent-registry services describe escrow-mediator `
 
 | Variable | Description | Default / Example |
 |---|---|---|
-| `GOOGLE_CLOUD_PROJECT` | GCP Project ID | `resume-projects-518411` |
+| `GOOGLE_CLOUD_PROJECT` | GCP Project ID | `<GCP_PROJECT_ID>` |
 | `GOOGLE_CLOUD_LOCATION` | Primary GCP Region | `us-central1` |
 | `AGENT_REGISTRY_LOCATION` | Agent Registry Region | `us-central1` |
 | `GEMINI_MODEL` | Vertex AI Gemini model name | `gemini-3.5-flash` |
@@ -195,7 +173,7 @@ gcloud alpha agent-registry services describe escrow-mediator `
 ## 8. Troubleshooting
 
 - **Agent Card returns 404:** Verify `CLOUD_RUN_SERVICE_URL` matches the deployed URL and routes in `dashboard/app.py` are active.
-- **Agent Registry API disabled:** Run `gcloud services enable agentregistry.googleapis.com --project=resume-projects-518411`.
+- **Agent Registry API disabled:** Run `gcloud services enable agentregistry.googleapis.com --project=<GCP_PROJECT_ID>`.
 - **Missing IAM permissions:** Ensure your user has `roles/agentregistry.admin` and `roles/run.admin`.
 - **gcloud CLI command group:** If `gcloud alpha agent-registry` is not recognized, run `gcloud components update` and `gcloud components install alpha` in an Administrator PowerShell session.
 - **Firestore / Pub/Sub fallback:** App logs `[FirestoreClient] Initialized: in-memory fallback mode` when running without GCP credentials. When deployed, set `USE_FIRESTORE=true` and `USE_PUBSUB=true`.
