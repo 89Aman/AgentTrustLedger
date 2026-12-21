@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
-PROJECT_ID=${GCP_PROJECT:-"massive-house-506806-t6"}
+PROJECT_ID=${GCP_PROJECT:-"resume-projects-518411"}
 REGION=${GCP_REGION:-"us-central1"}
 SERVICE_NAME="agent-trust-ledger"
 

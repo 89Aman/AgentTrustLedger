@@ -1,10 +1,10 @@
 # Agent Trust Ledger — Autonomous AI Agent Escrow & Reputation Rail
 ### Google Cloud Agentic AI Hackathon | Track: Fortified Enterprise Fleet
 
-> **Deployed Cloud Run Service:** [https://agent-trust-ledger-1064660975371.us-central1.run.app](https://agent-trust-ledger-1064660975371.us-central1.run.app)  
-> **Google Cloud Project ID:** `massive-house-506806-t6` (Region: `us-central1`)  
+> **Deployed Cloud Run Service:** [https://agent-trust-ledger-119843999905.us-central1.run.app](https://agent-trust-ledger-119843999905.us-central1.run.app)  
+> **Google Cloud Project ID:** `resume-projects-518411` (Region: `us-central1`)  
 > **Gemini Engine:** Vertex AI via Google ADK (`gemini-3.5-flash`)  
-> **Official A2A Agent Cards:** [Escrow Mediator](https://agent-trust-ledger-1064660975371.us-central1.run.app/.well-known/agent-card.json) | [Buyer Agent](https://agent-trust-ledger-1064660975371.us-central1.run.app/agents/buyer/.well-known/agent-card.json) | [Vendor Agent](https://agent-trust-ledger-1064660975371.us-central1.run.app/agents/vendor/.well-known/agent-card.json)
+> **Official A2A Agent Cards:** [Escrow Mediator](https://agent-trust-ledger-119843999905.us-central1.run.app/.well-known/agent-card.json) | [Buyer Agent](https://agent-trust-ledger-119843999905.us-central1.run.app/agents/buyer/.well-known/agent-card.json) | [Vendor Agent](https://agent-trust-ledger-119843999905.us-central1.run.app/agents/vendor/.well-known/agent-card.json)
 
 ---
 
@@ -64,7 +64,7 @@ Open `http://localhost:8080` in your browser.
 
 ```powershell
 gcloud auth login
-gcloud config set project massive-house-506806-t6
+gcloud config set project resume-projects-518411
 
 # Install Agent Registry alpha CLI component (Run PowerShell as Admin if needed)
 gcloud components update
@@ -86,7 +86,7 @@ gcloud services enable agentregistry.googleapis.com
 ### Step 3 — Deploy to Cloud Run
 
 ```powershell
-.\scripts\deploy.ps1
+./scripts/deploy.sh
 ```
 
 The script builds the container with `gunicorn`, deploys to `us-central1`, retrieves the live URL, and validates all three agent-card endpoints.
@@ -94,7 +94,7 @@ The script builds the container with `gunicorn`, deploys to `us-central1`, retri
 ### Step 4 — Export Local Agent Cards
 
 ```powershell
-$env:CLOUD_RUN_SERVICE_URL = "https://agent-trust-ledger-1064660975371.us-central1.run.app"
+$env:CLOUD_RUN_SERVICE_URL = "https://agent-trust-ledger-119843999905.us-central1.run.app"
 python scripts/export_agent_cards.py --base-url $env:CLOUD_RUN_SERVICE_URL
 ```
 
@@ -103,7 +103,7 @@ This generates `deployment/escrow-agent-card.json`, `deployment/buyer-agent-card
 ### Step 5 — Register Agents in Google Cloud Agent Registry
 
 ```powershell
-$env:GOOGLE_CLOUD_PROJECT = "massive-house-506806-t6"
+$env:GOOGLE_CLOUD_PROJECT = "resume-projects-518411"
 $env:AGENT_REGISTRY_LOCATION = "us-central1"
 .\scripts\register_agents.ps1
 ```
@@ -111,7 +111,7 @@ $env:AGENT_REGISTRY_LOCATION = "us-central1"
 This runs the official Service creation commands:
 ```powershell
 gcloud alpha agent-registry services create escrow-mediator `
-  --project=massive-house-506806-t6 `
+  --project=resume-projects-518411 `
   --location=us-central1 `
   --display-name="Agent Trust Ledger — Escrow Mediator" `
   --agent-spec-type=a2a-agent-card `
@@ -148,7 +148,7 @@ gcloud alpha agent-registry services describe escrow-mediator `
 
 | Variable | Description | Default / Example |
 |---|---|---|
-| `GOOGLE_CLOUD_PROJECT` | GCP Project ID | `massive-house-506806-t6` |
+| `GOOGLE_CLOUD_PROJECT` | GCP Project ID | `resume-projects-518411` |
 | `GOOGLE_CLOUD_LOCATION` | Primary GCP Region | `us-central1` |
 | `AGENT_REGISTRY_LOCATION` | Agent Registry Region | `us-central1` |
 | `GEMINI_MODEL` | Vertex AI Gemini model name | `gemini-3.5-flash` |
@@ -195,7 +195,7 @@ gcloud alpha agent-registry services describe escrow-mediator `
 ## 8. Troubleshooting
 
 - **Agent Card returns 404:** Verify `CLOUD_RUN_SERVICE_URL` matches the deployed URL and routes in `dashboard/app.py` are active.
-- **Agent Registry API disabled:** Run `gcloud services enable agentregistry.googleapis.com --project=massive-house-506806-t6`.
+- **Agent Registry API disabled:** Run `gcloud services enable agentregistry.googleapis.com --project=resume-projects-518411`.
 - **Missing IAM permissions:** Ensure your user has `roles/agentregistry.admin` and `roles/run.admin`.
 - **gcloud CLI command group:** If `gcloud alpha agent-registry` is not recognized, run `gcloud components update` and `gcloud components install alpha` in an Administrator PowerShell session.
 - **Firestore / Pub/Sub fallback:** App logs `[FirestoreClient] Initialized: in-memory fallback mode` when running without GCP credentials. When deployed, set `USE_FIRESTORE=true` and `USE_PUBSUB=true`.
